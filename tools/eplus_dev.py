@@ -173,6 +173,39 @@ def validate_form_definition(definition: Any) -> list[str]:
     return errors
 
 
+def validate_schema_entity_types(
+    schema: Any, entity_names: set[str], *, partial: bool = False
+) -> list[str]:
+    """Catch bare entity names that the native schema loader rejects."""
+    errors: list[str] = []
+
+    def check_fields(fields: Any, location: str) -> None:
+        if isinstance(fields, dict):
+            for name, declaration in fields.items():
+                check_type(declaration, f"{location}.{name}".lstrip("."))
+
+    def check_type(declaration: Any, location: str) -> None:
+        if isinstance(declaration, str) and declaration in entity_names:
+            errors.append(f"{location}: {declaration!r} is an entity; use ref for entity copies")
+        elif isinstance(declaration, list):
+            for index, item in enumerate(declaration):
+                check_type(item, f"{location}[{index}]")
+        elif isinstance(declaration, dict):
+            for key in ("type", "map"):
+                if key in declaration:
+                    check_type(declaration[key], f"{location}.{key}")
+            check_fields(declaration.get("properties"), f"{location}.properties")
+
+    if isinstance(schema, dict):
+        definitions = schema if partial else schema.get("defs", {})
+        if isinstance(definitions, dict):
+            for name, fields in definitions.items():
+                check_fields(fields, name if partial else f"defs.{name}")
+        if not partial:
+            check_fields(schema.get("data"), "data")
+    return errors
+
+
 def sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:
@@ -250,6 +283,7 @@ def run_node_tests() -> tuple[bool, str]:
 def validate_project() -> dict[str, Any]:
     errors: list[str] = []
     parsed = 0
+    schemas: dict[Path, Any] = {}
     for path in definition_files():
         try:
             definition = load_json5(path)
@@ -259,6 +293,8 @@ def validate_project() -> dict[str, Any]:
                     f"{path.relative_to(REPO)}: {error}"
                     for error in validate_form_definition(definition)
                 )
+            elif path.is_relative_to(REPO / "schemas"):
+                schemas[path] = definition
         except Exception as exc:  # decoder messages are the useful result here
             errors.append(f"{path.relative_to(REPO)}: {exc}")
 
@@ -299,6 +335,14 @@ def validate_project() -> dict[str, Any]:
             names.add(name)
             labels.add(label)
             collections.add(collection)
+
+        for path, schema in schemas.items():
+            errors.extend(
+                f"{path.relative_to(REPO)}: {error}"
+                for error in validate_schema_entity_types(
+                    schema, names, partial=path.is_relative_to(REPO / "schemas" / "partials")
+                )
+            )
 
         pages = load_json(REPO / "pages.json")
         groups = load_json(REPO / "groups.json")
