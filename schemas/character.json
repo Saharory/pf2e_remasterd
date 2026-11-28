@@ -1,0 +1,100 @@
+{
+  "defs": {
+    "CharacterHitPoints": {
+      "maximum": "integer",
+      "current": { "type": "integer", "play": true },
+      "temporary": { "type": "integer", "play": true }
+    },
+    "CharacterResourcePool": {
+      "maximum": "integer",
+      "current": { "type": "integer", "play": true }
+    },
+    "CharacterMovement": {
+      "walk": "number",
+      "burrow": "number",
+      "climb": "number",
+      "fly": "number",
+      "swim": "number",
+      "other": "text"
+    },
+    "CharacterDamagePart": {
+      "name": "string",
+      "formula": "dice",
+      "details": "string",
+      "connector": "string"
+    },
+    "CharacterAttackEffect": {
+      "name": "string",
+      "reference": "url"
+    },
+    "CharacterAttack": {
+      "name": "string",
+      "type": "Attack",
+      "actions": "Action",
+      "traits": ["Trait"],
+      "attack": "integer",
+      "damage": "text",
+      "damageParts": ["CharacterDamagePart"],
+      "effects": ["CharacterAttackEffect"]
+    },
+    "CharacterSpellGroup": {
+      "label": "string",
+      "spells": [{
+        "ref": "Spell",
+        "properties": {
+          "rank": "integer",
+          "atWill": "boolean",
+          "details": "string"
+        }
+      }]
+    },
+    "CharacterSpellcasting": {
+      "name": "string",
+      "spellAttack": "integer",
+      "spellDC": "integer",
+      "focusPoints": "integer",
+      "spellGroups": ["CharacterSpellGroup"],
+      "text": "text"
+    }
+  },
+  "data": {
+    "level": "integer",
+    "ancestry": "string",
+    "heritage": "string",
+    "background": "string",
+    "class": "string",
+    "deity": "string",
+    "size": "Size",
+    "traits": ["Trait"],
+    "languages": ["Language"],
+    "hp": "CharacterHitPoints",
+    "ac": { "properties": { "value": "integer" } },
+    "perception": "integer",
+    "initiative": "integer",
+    "classDC": "integer",
+    "movement": "CharacterMovement",
+    "heroPoints": "CharacterResourcePool",
+    "focusPoints": "CharacterResourcePool",
+    "attributes": {
+      "properties": {
+        "str": "integer",
+        "dex": "integer",
+        "con": "integer",
+        "int": "integer",
+        "wis": "integer",
+        "cha": "integer"
+      }
+    },
+    "saves": {
+      "properties": {
+        "fortitude": "integer",
+        "reflex": "integer",
+        "will": "integer"
+      }
+    },
+    "skills": { "map": "integer" },
+    "attacks": ["CharacterAttack"],
+    "items": "text",
+    "spellcasting": ["CharacterSpellcasting"]
+  }
+}

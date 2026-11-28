@@ -49,6 +49,7 @@ SYSTEM_DIRS = {
     "icons",
     "images",
     "lang",
+    "schemas",
     "scripts",
     "styles",
     "themes",
@@ -556,6 +557,16 @@ def inspect_release(dist: Path) -> dict[str, Any]:
             ):
                 if required_name not in names:
                     errors.append(f"system archive missing {required_name}")
+            schema_root = REPO / "schemas"
+            for schema in sorted(schema_root.rglob("*.json")):
+                archive_name = schema.relative_to(REPO).as_posix()
+                if archive_name not in names:
+                    errors.append(f"system archive missing {archive_name}")
+                elif bundle.read(archive_name) != schema.read_bytes():
+                    errors.append(f"system archive has stale {archive_name}")
+            if any(name.startswith("cache/schemas/") for name in names):
+                errors.append("system archive contains generated schema files")
+
             if "module.json" in names:
                 errors.append("system archive contains module installer metadata")
 

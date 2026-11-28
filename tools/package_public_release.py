@@ -49,6 +49,7 @@ SYSTEM_DIRS = {
     "images",
     "lang",
     "migrations",
+    "schemas",
     "scripts",
     "styles",
     "themes",
